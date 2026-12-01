@@ -19,8 +19,8 @@ import { optimizarImagen } from "../lib/imagen";
 
 /* ---------------- límites y validación ---------------- */
 
-const MAX_ARCHIVOS = 10;
-const MAX_POR_SESION = 40;
+const MAX_ARCHIVOS = 20;
+const MAX_POR_SESION = 80;
 const TAM_MAX_IMAGEN = 25 * 1024 * 1024;
 const TAM_MAX_VIDEO = 50 * 1024 * 1024;
 const CLAVE_SESION = "album-subidas-sesion";
