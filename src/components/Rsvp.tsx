@@ -112,7 +112,7 @@ export default function Rsvp() {
         <SectionHeading
           script="te esperamos"
           title="Confirma tu asistencia"
-          subtitle="Puedes agregarle a la invitación en esta parte que diga “Debido al espacio limitado, solo podremos recibir a invitados adultos en nuestra boda. ¡Gracias por comprender!"
+          subtitle="Debido al espacio limitado, solo podremos recibir a invitados adultos en nuestra boda. ¡Gracias por comprender!"
         />
 
         <Reveal>
