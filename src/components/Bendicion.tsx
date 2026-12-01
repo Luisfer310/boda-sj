@@ -123,7 +123,7 @@ export default function Bendicion() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-steel">
                     Padres de la novia
                   </p>
-                  <p className="mt-3 font-display text-2xl font-medium leading-snug text-deep md:text-3xl">
+                  <p className="mt-3 font-display text-[clamp(0.95rem,5.2vw,1.5rem)] font-medium leading-snug text-deep md:text-3xl">
                     Oliver Zúñiga Calderon
                     <br />
                     Rosa Liliana Ornelas Aguilar
@@ -142,7 +142,7 @@ export default function Bendicion() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-steel">
                     Padres del novio
                   </p>
-                  <p className="mt-3 font-display text-2xl font-medium leading-snug text-deep md:text-3xl">
+                  <p className="mt-3 font-display text-[clamp(0.95rem,5.2vw,1.5rem)] font-medium leading-snug text-deep md:text-3xl">
                     <span className="memorial-name inline-flex max-w-full items-baseline gap-1 whitespace-nowrap text-[clamp(0.95rem,5.2vw,1.5rem)] md:text-3xl">
                       José Candelario Avitia Peña
                       <svg
