@@ -112,7 +112,7 @@ export default function Rsvp() {
         <SectionHeading
           script="te esperamos"
           title="Confirma tu asistencia"
-          subtitle="Tu confirmación llega automáticamente al WhatsApp de los novios, sin abrir la aplicación. Por favor confirma antes del 14 de febrero de 2027."
+          subtitle="Puedes agregarle a la invitación en esta parte que diga “Debido al espacio limitado, solo podremos recibir a invitados adultos en nuestra boda. ¡Gracias por comprender!"
         />
 
         <Reveal>
