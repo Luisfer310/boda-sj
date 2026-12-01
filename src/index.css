@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Parisienne", "Brush Script MT", cursive;
+  --font-body: "Jost", "Trebuchet MS", sans-serif;
+
+  --color-ice: #f5fafe;
+  --color-paper: #fdfefe;
+  --color-mist: #e9f3fa;
+  --color-sky: #cfe8f6;
+  --color-baby: #a9d7ee;
+  --color-powder: #7fbadf;
+  --color-steel: #4e86a6;
+  --color-ink: #2a4c68;
+  --color-deep: #17374f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Keep all invitation copy expanded on small screens; no read-more truncation. */
+@media (max-width: 767px) {
+  main :is(p, h1, h2, h3, li) {
+    max-height: none;
+    overflow: visible;
+    text-overflow: clip;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+  }
+}
+
+/* ---------- sobre digital ---------- */
+.env-flap {
+  z-index: 60;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  filter: drop-shadow(0 7px 7px rgba(28, 58, 78, 0.22))
+    drop-shadow(0 1px 1px rgba(28, 58, 78, 0.14));
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1), filter 0.5s ease;
+}
+.env-open .env-flap {
+  z-index: 5;
+  transform: rotateX(-172deg) scaleY(0.36);
+  filter: drop-shadow(0 2px 3px rgba(28, 58, 78, 0.12));
+}
+
+.env-letter {
+  z-index: 10;
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+    box-shadow 0.6s ease,
+    z-index 0s 0.32s;
+  will-change: transform;
+}
+.env-open .env-letter {
+  z-index: 10;
+  transform: translateY(-20%) scale(0.96);
+  box-shadow: 0 30px 60px -25px rgba(32, 66, 89, 0.5);
+}
+
+.env-seal {
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    opacity 0.35s ease 0.2s;
+}
+.env-open .env-seal {
+  transform: translate(-50%, -50%) scale(0.55) rotate(18deg);
+  opacity: 0;
+}
+
+.env-detail {
+  transition: opacity 0.35s ease, transform 0.6s ease;
+}
+.env-open .env-detail {
+  opacity: 0;
+}
+
+@keyframes seal-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.seal-ring {
+  animation: seal-ring 2.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-flap,
+  .env-letter,
+  .env-seal,
+  .env-detail {
+    transition-duration: 0.2s;
+  }
+  .seal-ring {
+    animation: none;
+  }
+}
+
+body {
+  @apply bg-ice font-body text-ink antialiased;
+  overflow-x: hidden;
+}
+
+main > section {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 900px;
+}
+
+::selection {
+  background: var(--color-baby);
+  color: var(--color-deep);
+}
+
+/* ---------- scroll reveal ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- hero entrance ---------- */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-in {
+  animation: hero-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- falling petals ---------- */
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--o, 0.5);
+  }
+  90% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    transform: translate3d(var(--dx, 50px), 110vh, 0) rotate(var(--rot, 320deg));
+    opacity: 0;
+  }
+}
+.petal {
+  position: absolute;
+  top: 0;
+  animation: petal-fall var(--d, 15s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* ---------- marquee ---------- */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---------- floating ornaments ---------- */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.animate-floaty {
+  animation: floaty 7s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slower {
+  animation: spin-slow 60s linear infinite;
+}
+
+/* ---------- scroll cue ---------- */
+@keyframes cue-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 0.4;
+  }
+}
+.animate-cue {
+  animation: cue-bounce 2s ease-in-out infinite;
+}
+
+/* ---------- RSVP success ---------- */
+@keyframes confetti-pop {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(0.5);
+    opacity: 0;
+  }
+}
+.confetti {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  animation: confetti-pop 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.check-path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: draw-check 0.7s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.pop-in {
+  animation: pop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- form fields (underlined, invitation style) ---------- */
+.field {
+  @apply w-full border-b border-sky bg-transparent px-1 py-3 text-ink outline-none transition-colors duration-300 placeholder:text-steel/45 focus:border-steel;
+}
+
+/* ---------- grain texture ---------- */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* ---------- dotted stationery pattern ---------- */
+.dots-pattern {
+  background-image: radial-gradient(var(--color-baby) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+}
