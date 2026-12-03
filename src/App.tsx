@@ -19,6 +19,9 @@ export default function App() {
   const [esAdmin, setEsAdmin] = useState(
     () => window.location.hash.startsWith("#/admin")
   );
+  const [esSubir, setEsSubir] = useState(
+  () => window.location.hash.startsWith("#/subir")
+);
   const [sobreAbierto, setSobreAbierto] = useState(false);
 
   useEffect(() => {
