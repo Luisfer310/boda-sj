@@ -7,7 +7,7 @@ import { cn } from "../utils/cn";
  * El álbum se abre 30 minutos antes de la ceremonia (16:00 h),
  * es decir a las 15:30 h del sábado 13 de marzo de 2027.
  */
-const APERTURA_ALBUM = new Date("2026-12-10T15:30:00");
+const APERTURA_ALBUM = new Date("2027-03-13T15:30:00");
 import {
   albumConfigurado,
   listarFotosAprobadas,
