@@ -3,6 +3,7 @@ import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 import { cn } from "../utils/cn";
 import { enlaceWaMe } from "../lib/whatsapp";
+import { guardarConfirmacionRSVP } from "../lib/supabase";
 
 const corner = "/assets/images/floral-corner.webp";
 
@@ -79,23 +80,43 @@ export default function Rsvp() {
     setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const next: typeof errors = {};
-    if (form.nombre.trim().length < 3) next.nombre = "Cuéntanos tu nombre completo";
-    if (!form.asistencia) next.asistencia = "Elige una opción, por favor";
-    setErrors(next);
+  const submit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    if (Object.keys(next).length > 0) return;
+  const next: typeof errors = {};
 
-    const texto = mensajeConfirmacion(form);
+  if (form.nombre.trim().length < 3) {
+    next.nombre = "Cuéntanos tu nombre completo";
+  }
 
-    // Al confirmar se abre WhatsApp con el mensaje ya escrito,
-    // dirigido al novio; el invitado solo pulsa "Enviar".
-    setWaUrl(enlaceWaMe(texto));
+  if (!form.asistencia) {
+    next.asistencia = "Elige una opción, por favor";
+  }
+
+  setErrors(next);
+
+  if (Object.keys(next).length > 0) return;
+
+  const texto = mensajeConfirmacion(form);
+  const enlace = enlaceWaMe(texto);
+
+  try {
+    await guardarConfirmacionRSVP({
+      nombre: form.nombre,
+      asistencia: form.asistencia as "si" | "no",
+      personas: Number(form.invitados),
+      restricciones: form.asistencia === "si" ? form.restricciones : "",
+      mensaje: form.mensaje,
+    });
+
+    setWaUrl(enlace);
     setSent(form);
-    window.open(enlaceWaMe(texto), "_blank", "noopener,noreferrer");
-  };
+    setFalloEnvio(true);
+  } catch (error) {
+    console.error(error);
+    alert("No pudimos guardar tu confirmación. Inténtalo nuevamente.");
+  }
+};
 
   return (
     <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ice py-24 md:py-32">
