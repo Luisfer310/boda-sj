@@ -64,6 +64,13 @@ export default function Nav() {
             >
               Confirmar
             </a>
+            
+                        <a
+              href="#/admin"
+              className="text-[11px] font-medium uppercase tracking-[0.2em] text-ink/50 transition-colors hover:text-steel"
+            >
+              Novios
+            </a>
           </nav>
 
           {/* mobile burger */}
@@ -119,6 +126,17 @@ export default function Nav() {
           style={{ transitionDelay: open ? "500ms" : "0ms" }}
         >
           Confirmar asistencia
+        </a>
+                <a
+          href="#/admin"
+          onClick={() => setOpen(false)}
+          className={cn(
+            "text-xs font-medium uppercase tracking-[0.25em] text-ink/60 transition-all duration-500 hover:text-steel",
+            open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+          )}
+          style={{ transitionDelay: open ? "570ms" : "0ms" }}
+        >
+          Acceso para novios
         </a>
       </div>
     </>
