@@ -10,7 +10,7 @@ import { cn } from "../utils/cn";
 const APERTURA_ALBUM = new Date("2027-03-13T15:30:00");
 import {
   albumConfigurado,
-  listarFotosAprobadas,
+  listarFotosPublicas,
   registrarFoto,
   subirArchivo,
   type Foto,
@@ -91,7 +91,7 @@ export default function Recuerdos() {
   const cargarGaleria = useCallback(async () => {
     if (!albumConfigurado) return;
     try {
-      setGaleria(await listarFotosAprobadas());
+      setGaleria(await listarFotosPublicas());
     } catch {
       /* la galería simplemente queda vacía si falla la carga */
     } finally {
@@ -101,6 +101,8 @@ export default function Recuerdos() {
 
   useEffect(() => {
     void cargarGaleria();
+    const intervalo = window.setInterval(() => void cargarGaleria(), 10_000);
+    return () => window.clearInterval(intervalo);
   }, [cargarGaleria]);
 
   /* navegación del lightbox */
@@ -214,6 +216,7 @@ export default function Recuerdos() {
     setSubiendo(false);
 
     if (correctas > 0) {
+      void cargarGaleria();
       setEnviadas(correctas);
       setItems((prev) => prev.filter((i) => i.estado === "error"));
       if (correctas < items.length)
@@ -465,7 +468,7 @@ export default function Recuerdos() {
           </div>
         </Reveal>
 
-        {/* galería de fotos aprobadas */}
+        {/* galería pública de fotos compartidas */}
         {albumConfigurado && (
           <div className="mt-20">
             <Reveal className="mb-10 text-center">

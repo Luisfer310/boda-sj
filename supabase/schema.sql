@@ -67,18 +67,19 @@ grant select, insert, update, delete on public.fotos to authenticated;
 -- 3) Políticas RLS de la tabla
 -- ---------------------------------------------------------------------
 
--- Los invitados (rol anónimo) solo pueden registrar fotos de ESTA boda
--- y siempre nacen como "pendiente" (nunca pueden autoaprobarse).
+-- Los invitados (rol anónimo) solo pueden registrar fotos de ESTA boda.
+-- El valor legado de estado no controla su publicación pública.
 drop policy if exists "invitados registran fotos" on public.fotos;
 create policy "invitados registran fotos"
   on public.fotos for insert to anon
   with check (boda_id = 'samaria-jose-2027' and estado = 'pendiente');
 
--- El público solo puede leer metadatos de fotos ya aprobadas.
+-- El público puede leer metadatos de todas las fotos de esta boda.
 drop policy if exists "publico ve aprobadas" on public.fotos;
-create policy "publico ve aprobadas"
+drop policy if exists "publico ve fotos de la boda" on public.fotos;
+create policy "publico ve fotos de la boda"
   on public.fotos for select to anon
-  using (boda_id = 'samaria-jose-2027' and estado = 'aprobada');
+  using (boda_id = 'samaria-jose-2027');
 
 -- Los novios (cualquier usuario autenticado: su única cuenta)
 -- pueden ver y gestionar todo.
@@ -102,8 +103,8 @@ create policy "invitados suben a su boda"
   );
 
 -- Lectura anónima necesaria para generar URLs firmadas temporales.
--- Los nombres de archivo son UUID imposibles de adivinar y la
--- galería pública solo enlaza las aprobadas desde la BASE DE DATOS.
+-- Los nombres de archivo son UUID y solo se publican desde la galería
+-- cuando existe un registro visible para esta boda.
 drop policy if exists "lectura para urls firmadas" on storage.objects;
 create policy "lectura para urls firmadas"
   on storage.objects for select to anon
