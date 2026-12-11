@@ -392,9 +392,6 @@ export default function Rsvp() {
                   </svg>
                 </button>
 
-                <p className="mt-3 text-center text-xs text-ink/55">
-                  Tu confirmación llega automáticamente al {WHATSAPP_VISIBLE}, sin abrir la aplicación.
-                </p>
               </form>
             )}
           </div>
