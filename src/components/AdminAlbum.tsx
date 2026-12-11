@@ -8,9 +8,11 @@ import {
   descargarFoto,
   eliminarFoto,
   listarTodasLasFotos,
+  listarConfirmacionesRSVP,
   supabase,
   type EstadoFoto,
   type Foto,
+  type ConfirmacionRSVP,
 } from "../lib/supabase";
 
 type Filtro = "todas" | EstadoFoto;
@@ -35,6 +37,9 @@ export default function AdminAlbum() {
   const [entrando, setEntrando] = useState(false);
 
   const [fotos, setFotos] = useState<Foto[]>([]);
+  const [confirmaciones, setConfirmaciones] = useState<ConfirmacionRSVP[]>([]);
+  const [cargandoRSVP, setCargandoRSVP] = useState(false);
+  const [errorRSVP, setErrorRSVP] = useState("");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("pendiente");
@@ -67,10 +72,27 @@ export default function AdminAlbum() {
       setCargando(false);
     }
   }, []);
+  const cargarConfirmaciones = useCallback(async () => {
+  setCargandoRSVP(true);
+  setErrorRSVP("");
+
+  try {
+    const datos = await listarConfirmacionesRSVP();
+    setConfirmaciones(datos);
+  } catch (err) {
+    console.error(err);
+    setErrorRSVP("No se pudieron cargar las confirmaciones.");
+  } finally {
+    setCargandoRSVP(false);
+  }
+}, []);
 
   useEffect(() => {
-    if (sesion) void cargar();
-  }, [sesion, cargar]);
+  if (sesion) {
+    void cargar();
+    void cargarConfirmaciones();
+  }
+}, [sesion, cargar, cargarConfirmaciones]);
 
   const entrar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,6 +190,26 @@ export default function AdminAlbum() {
     }),
     [fotos]
   );
+
+  const estadisticasRSVP = useMemo(() => {
+  const asistentes = confirmaciones.filter(
+    (c) => c.asistencia === "si"
+  );
+
+  const noAsistiran = confirmaciones.filter(
+    (c) => c.asistencia === "no"
+  );
+
+  return {
+    respuestas: confirmaciones.length,
+    confirmados: asistentes.length,
+    noAsistiran: noAsistiran.length,
+    personas: asistentes.reduce(
+      (total, c) => total + c.personas,
+      0
+    ),
+  };
+}, [confirmaciones]);
 
   const visibles = useMemo(
     () => (filtro === "todas" ? fotos : fotos.filter((f) => f.estado === filtro)),
@@ -301,7 +343,123 @@ export default function AdminAlbum() {
             </button>
           </div>
         </header>
+                {/* CONFIRMACIONES DE ASISTENCIA */}
+        <section className="mt-12">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="font-script text-3xl text-steel">
+                nuestros invitados
+              </p>
+              <h2 className="font-display text-3xl font-semibold text-deep">
+                Confirmaciones de asistencia
+              </h2>
+              <p className="mt-1 text-sm text-ink/60">
+                Resumen de las respuestas de nuestros invitados.
+              </p>
+            </div>
 
+            <button
+              type="button"
+              onClick={cargarConfirmaciones}
+              disabled={cargandoRSVP}
+              className="rounded-full border border-steel/40 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-steel hover:bg-mist disabled:opacity-50"
+            >
+              {cargandoRSVP ? "Actualizando…" : "Actualizar confirmaciones"}
+            </button>
+          </div>
+
+          {errorRSVP && (
+            <p role="alert" className="mb-4 text-sm text-[#b06a75]">
+              {errorRSVP}
+            </p>
+          )}
+
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {[
+              ["Respuestas recibidas", estadisticasRSVP.respuestas],
+              ["Confirmaciones", estadisticasRSVP.confirmados],
+              ["No asistirán", estadisticasRSVP.noAsistiran],
+              ["Personas confirmadas", estadisticasRSVP.personas],
+            ].map(([titulo, valor]) => (
+              <div
+                key={titulo}
+                className="border border-sky bg-paper px-5 py-5 text-center"
+              >
+                <p className="font-display text-4xl font-semibold tabular-nums text-deep">
+                  {valor}
+                </p>
+                <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-steel">
+                  {titulo}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 border border-sky bg-paper">
+            <div className="border-b border-sky px-5 py-4">
+              <h3 className="font-display text-xl font-semibold text-deep">
+                Lista de invitados
+              </h3>
+            </div>
+
+            {cargandoRSVP ? (
+              <p className="p-8 text-center text-sm text-ink/50">
+                Cargando confirmaciones…
+              </p>
+            ) : confirmaciones.length === 0 ? (
+              <p className="p-8 text-center text-sm text-ink/50">
+                Todavía no hay confirmaciones registradas.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-mist text-[10px] uppercase tracking-[0.15em] text-steel">
+                    <tr>
+                      <th className="px-5 py-3">Nombre</th>
+                      <th className="px-5 py-3">Asistencia</th>
+                      <th className="px-5 py-3">Personas</th>
+                      <th className="px-5 py-3">Restricciones</th>
+                      <th className="px-5 py-3">Mensaje</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {confirmaciones.map((invitado) => (
+                      <tr key={invitado.id} className="border-t border-sky/70">
+                        <td className="px-5 py-4 font-medium text-ink">
+                          {invitado.nombre}
+                        </td>
+                        <td className="px-5 py-4">
+                          <span
+                            className={
+                              invitado.asistencia === "si"
+                                ? "text-steel font-semibold"
+                                : "text-[#b06a75] font-semibold"
+                            }
+                          >
+                            {invitado.asistencia === "si"
+                              ? "Sí asistirá"
+                              : "No asistirá"}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-ink">
+                          {invitado.asistencia === "si"
+                            ? invitado.personas
+                            : "—"}
+                        </td>
+                        <td className="px-5 py-4 text-ink/70">
+                          {invitado.restricciones || "—"}
+                        </td>
+                        <td className="px-5 py-4 text-ink/70">
+                          {invitado.mensaje || "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
         {/* estadísticas */}
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           {(
