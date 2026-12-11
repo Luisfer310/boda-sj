@@ -47,8 +47,6 @@ export const supabase: SupabaseClient | null = albumConfigurado
 export const BODA_ID = "samaria-jose-2027";
 export const BUCKET = "fotos-boda";
 
-export type EstadoFoto = "pendiente" | "aprobada" | "rechazada";
-
 export interface Foto {
   id: string;
   boda_id: string;
@@ -57,7 +55,6 @@ export interface Foto {
   nombre_archivo: string;
   tipo: string;
   tamano: number;
-  estado: EstadoFoto;
   creado_en: string;
   /** URL firmada temporal para mostrarla (no se guarda en la BD). */
   url?: string;
@@ -106,15 +103,15 @@ export function subirArchivo(
   });
 }
 
-/** Registra los metadatos de una foto ya subida (queda "pendiente"). */
+/** Registra los metadatos de una foto ya subida. */
 export async function registrarFoto(
   ruta: string,
   file: File,
   nombreInvitado: string
 ): Promise<void> {
   const cliente = requerirCliente();
-  // El estado NO se envía: lo asigna la BD ("pendiente") y la política
-  // RLS solo acepta filas que nazcan con ese valor por defecto.
+  // El estado que asigna la BD se conserva por compatibilidad con el esquema;
+  // la publicación pública ya no depende de él.
   const { error } = await cliente.from("fotos").insert({
     boda_id: BODA_ID,
     nombre_invitado: nombreInvitado.trim() || null,
@@ -151,14 +148,13 @@ async function conUrlsFirmadas(fotos: Foto[]): Promise<Foto[]> {
   return fotos.map((f) => ({ ...f, url: porRuta.get(f.ruta) ?? undefined }));
 }
 
-/** Fotos aprobadas: las únicas que ve el público. */
-export async function listarFotosAprobadas(): Promise<Foto[]> {
+/** Todas las fotos de invitados que la política RLS deja leer al público. */
+export async function listarFotosPublicas(): Promise<Foto[]> {
   const cliente = requerirCliente();
   const { data, error } = await cliente
     .from("fotos")
     .select("*")
     .eq("boda_id", BODA_ID)
-    .eq("estado", "aprobada")
     .order("creado_en", { ascending: false })
     .limit(120);
   if (error) throw new Error("No se pudo cargar el álbum.");
@@ -181,12 +177,6 @@ export async function listarTodasLasFotos(): Promise<Foto[]> {
 /* ------------------------------------------------------------------ */
 /*  Administración (novios)                                            */
 /* ------------------------------------------------------------------ */
-
-export async function cambiarEstadoFoto(id: string, estado: EstadoFoto): Promise<void> {
-  const cliente = requerirCliente();
-  const { error } = await cliente.from("fotos").update({ estado }).eq("id", id);
-  if (error) throw new Error("No se pudo actualizar la fotografía.");
-}
 
 export async function eliminarFoto(foto: Foto): Promise<void> {
   const cliente = requerirCliente();

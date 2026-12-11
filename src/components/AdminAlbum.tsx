@@ -6,25 +6,16 @@ import { cn } from "../utils/cn";
 
 import {
   albumConfigurado,
-  cambiarEstadoFoto,
   descargarFoto,
   eliminarFoto,
   listarTodasLasFotos,
   listarConfirmacionesRSVP,
   supabase,
-  type EstadoFoto,
   type Foto,
   type ConfirmacionRSVP,
 } from "../lib/supabase";
 
-type Filtro = "todas" | EstadoFoto;
 type Pestana = "album" | "confirmaciones";
-
-const ETIQUETAS: Record<EstadoFoto, string> = {
-  pendiente: "Pendiente",
-  aprobada: "Aprobada",
-  rechazada: "Rechazada",
-};
 
 function formatoTamano(bytes: number): string {
   if (bytes < 1024 * 1024) {
@@ -47,7 +38,6 @@ export default function AdminAlbum() {
   const [fotos, setFotos] = useState<Foto[]>([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
-  const [filtro, setFiltro] = useState<Filtro>("pendiente");
   const [confirmandoBorrado, setConfirmandoBorrado] = useState<string | null>(null);
   const [generandoZip, setGenerandoZip] = useState(false);
   const [progresoZip, setProgresoZip] = useState("");
@@ -152,19 +142,6 @@ export default function AdminAlbum() {
 
   /* ---------- acciones de fotografías ---------- */
 
-  const cambiarEstado = async (foto: Foto, estado: EstadoFoto) => {
-    try {
-      await cambiarEstadoFoto(foto.id, estado);
-
-      setFotos((prev) =>
-        prev.map((f) => (f.id === foto.id ? { ...f, estado } : f))
-      );
-    } catch (err) {
-      console.error(err);
-      setError("No se pudo actualizar la fotografía.");
-    }
-  };
-
   const borrar = async (foto: Foto) => {
     try {
       await eliminarFoto(foto);
@@ -217,7 +194,7 @@ export default function AdminAlbum() {
           ).toLowerCase();
 
           zip.file(
-            `${foto.estado}/${String(n).padStart(3, "0")}-${foto.id.slice(0, 8)}.${ext}`,
+            `fotos/${String(n).padStart(3, "0")}-${foto.id.slice(0, 8)}.${ext}`,
             blob
           );
         } catch {
@@ -245,18 +222,6 @@ export default function AdminAlbum() {
     }
   };
 
-  /* ---------- estadísticas de fotografías ---------- */
-
-  const conteos = useMemo(
-    () => ({
-      total: fotos.length,
-      pendiente: fotos.filter((f) => f.estado === "pendiente").length,
-      aprobada: fotos.filter((f) => f.estado === "aprobada").length,
-      rechazada: fotos.filter((f) => f.estado === "rechazada").length,
-    }),
-    [fotos]
-  );
-
   /* ---------- estadísticas RSVP ---------- */
 
   const estadisticasRSVP = useMemo(() => {
@@ -278,16 +243,6 @@ export default function AdminAlbum() {
       ),
     };
   }, [confirmaciones]);
-
-  /* ---------- fotografías visibles ---------- */
-
-  const visibles = useMemo(
-    () =>
-      filtro === "todas"
-        ? fotos
-        : fotos.filter((f) => f.estado === filtro),
-    [fotos, filtro]
-  );
 
   /* ---------- vistas de acceso ---------- */
 
@@ -639,53 +594,9 @@ export default function AdminAlbum() {
         {pestana === "album" && (
           <section className="mt-8">
 
-            {/* Estadísticas del álbum */}
-
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              {(
-                [
-                  ["Recibidas", conteos.total],
-                  ["Pendientes", conteos.pendiente],
-                  ["Aprobadas", conteos.aprobada],
-                  ["Rechazadas", conteos.rechazada],
-                ] as const
-              ).map(([etiqueta, valor]) => (
-                <div
-                  key={etiqueta}
-                  className="border border-sky bg-paper px-5 py-4 text-center"
-                >
-                  <p className="font-display text-4xl font-semibold tabular-nums text-deep">
-                    {valor}
-                  </p>
-
-                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-steel">
-                    {etiqueta}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* Filtros */}
-
-            <div className="mt-8 flex flex-wrap gap-2">
-              {(
-                ["todas", "pendiente", "aprobada", "rechazada"] as Filtro[]
-              ).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFiltro(f)}
-                  className={cn(
-                    "rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors",
-                    filtro === f
-                      ? "bg-steel text-paper"
-                      : "border border-steel/40 text-steel hover:border-steel"
-                  )}
-                >
-                  {f === "todas" ? "Todas" : ETIQUETAS[f]}
-                </button>
-              ))}
-            </div>
+            <p className="mt-2 text-sm text-ink/60">
+              Todas las fotografías compartidas aparecen aquí y en la galería pública.
+            </p>
 
             {error && (
               <p role="alert" className="mt-6 text-sm text-[#b06a75]">
@@ -699,13 +610,13 @@ export default function AdminAlbum() {
               <p className="mt-10 text-center text-sm text-ink/50">
                 Cargando fotografías…
               </p>
-            ) : visibles.length === 0 ? (
+            ) : fotos.length === 0 ? (
               <p className="mt-10 text-center text-sm text-ink/50">
                 No hay fotografías en esta vista todavía.
               </p>
             ) : (
               <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                {visibles.map((foto) => (
+                {fotos.map((foto) => (
                   <article
                     key={foto.id}
                     className="border border-sky bg-paper"
@@ -728,19 +639,6 @@ export default function AdminAlbum() {
                         />
                       )}
 
-                      <span
-                        className={cn(
-                          "absolute left-2 top-2 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.18em]",
-                          foto.estado === "aprobada" &&
-                            "bg-steel text-paper",
-                          foto.estado === "pendiente" &&
-                            "bg-[#e8dcc2] text-deep",
-                          foto.estado === "rechazada" &&
-                            "bg-[#b06a75] text-paper"
-                        )}
-                      >
-                        {ETIQUETAS[foto.estado]}
-                      </span>
                     </div>
 
                     <div className="p-4">
@@ -761,26 +659,6 @@ export default function AdminAlbum() {
                       </p>
 
                       <div className="mt-4 flex flex-wrap gap-2">
-                        {foto.estado !== "aprobada" && (
-                          <button
-                            type="button"
-                            onClick={() => cambiarEstado(foto, "aprobada")}
-                            className="rounded-full bg-steel px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-paper transition-colors hover:bg-deep"
-                          >
-                            Aprobar
-                          </button>
-                        )}
-
-                        {foto.estado !== "rechazada" && (
-                          <button
-                            type="button"
-                            onClick={() => cambiarEstado(foto, "rechazada")}
-                            className="rounded-full border border-[#b06a75]/50 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#b06a75] transition-colors hover:bg-[#b06a75] hover:text-paper"
-                          >
-                            Rechazar
-                          </button>
-                        )}
-
                         <button
                           type="button"
                           onClick={() => descargar(foto)}
