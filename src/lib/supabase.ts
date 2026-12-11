@@ -203,3 +203,60 @@ export async function descargarFoto(foto: Foto): Promise<Blob> {
   if (error || !data) throw new Error("No se pudo descargar la fotografía.");
   return data;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Confirmaciones RSVP                                                */
+/* ------------------------------------------------------------------ */
+
+export interface ConfirmacionRSVP {
+  id: string;
+  nombre: string;
+  asistencia: "si" | "no";
+  personas: number;
+  restricciones: string | null;
+  mensaje: string | null;
+  created_at: string;
+}
+
+/** Guarda la confirmación enviada por un invitado. */
+export async function guardarConfirmacionRSVP(datos: {
+  nombre: string;
+  asistencia: "si" | "no";
+  personas: number;
+  restricciones: string;
+  mensaje: string;
+}): Promise<void> {
+  const cliente = requerirCliente();
+
+  const { error } = await cliente
+    .from("rsvp_confirmaciones")
+    .insert({
+      nombre: datos.nombre.trim(),
+      asistencia: datos.asistencia,
+      personas: datos.asistencia === "si" ? datos.personas : 0,
+      restricciones: datos.restricciones.trim() || null,
+      mensaje: datos.mensaje.trim() || null,
+    });
+
+  if (error) {
+    console.error("Error al guardar RSVP:", error);
+    throw new Error("No se pudo guardar tu confirmación.");
+  }
+}
+
+/** Consulta todas las confirmaciones (solo los novios autorizados). */
+export async function listarConfirmacionesRSVP(): Promise<ConfirmacionRSVP[]> {
+  const cliente = requerirCliente();
+
+  const { data, error } = await cliente
+    .from("rsvp_confirmaciones")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Error al consultar RSVP:", error);
+    throw new Error("No se pudieron cargar las confirmaciones.");
+  }
+
+  return (data ?? []) as ConfirmacionRSVP[];
+}
